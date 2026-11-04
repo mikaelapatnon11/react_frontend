@@ -12,7 +12,7 @@ export default function PostCard({ post }) {
                     </span>
 
                     <small className = "post-timestamp">
-                        {post.created_at ? new Data(post.created_at).toLocalString(): 'Just now'}
+                        {post.created_at ? new Date(post.created_at).toLocaleString(): 'Just now'}
                     </small>
                 </div>
                 <p className = "post-message"> {post.message}</p>

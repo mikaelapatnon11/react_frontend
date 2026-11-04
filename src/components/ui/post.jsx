@@ -1,5 +1,6 @@
+
 import React, { useState, useEffect } from 'react';
-import { getPost, storePost } from '../api/post';
+import { getPost, storePost } from '../../api/post';
 import './styles/post.css';
 import PostCard from './PostCard';
 
@@ -9,29 +10,64 @@ export default function Post() {
     const [error, setError] = useState('');
     const [processing, setProcessing] = useState(false);
 
+    // Fetch posts
     useEffect(() => {
         const fetchPosts = async () => {
             try {
                 const response = await getPost();
                 setPosts(response.data.data || response.data);
             } catch (err) {
-                console.error("Failed to load posts", err);
-            }
-        };
+    console.error('API ERROR:', err.response?.data || err.message);
+
+    setError(
+        err.response?.data?.message ||
+        err.message ||
+        'Failed to load posts.'
+    );
+}
+        }
 
         fetchPosts();
     }, []);
 
-    useEffect(() => {
-        if (message.trim() && error === 'Post cannot be empty') {
-            setError('');
+    // Submit post
+    const submit = async (e) => {
+        e.preventDefault();
+
+        if (!message.trim()) {
+            setError('Post cannot be empty');
+            return;
         }
-    }, [message, error]);
+
+        setProcessing(true);
+        setError('');
+
+        try {
+            const response = await storePost({
+                message: message
+            });
+
+            const newPost = response.data.data || response.data;
+
+            setPosts((prevPosts) => [newPost, ...prevPosts]);
+            setMessage('');
+
+        } catch (err) {
+            console.error('Failed to create post:', err);
+            setError(
+                err.response?.data?.message || 'Failed to create post.'
+            );
+        } finally {
+            setProcessing(false);
+        }
+    };
 
     return (
         <div className="post-container">
+
             <div className="post-card">
                 <form onSubmit={submit} className="post-form">
+
                     <textarea
                         value={message}
                         placeholder="What is happening?!"
@@ -55,6 +91,7 @@ export default function Post() {
                             {processing ? 'Posting...' : 'Post'}
                         </button>
                     </div>
+
                 </form>
             </div>
 
@@ -62,7 +99,7 @@ export default function Post() {
                 {posts.length > 0 ? (
                     posts.map((post) => (
                         <PostCard
-                            key={post.id || Math.random()}
+                            key={post.id}
                             post={post}
                         />
                     ))
@@ -72,7 +109,7 @@ export default function Post() {
                     </div>
                 )}
             </div>
+
         </div>
     );
-}  
-
+}
