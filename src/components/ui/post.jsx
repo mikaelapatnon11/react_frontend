@@ -70,7 +70,7 @@ export default function Post() {
 
                     <textarea
                         value={message}
-                        placeholder="What is happening?!"
+                        placeholder="What is happening?"
                         className="post-textarea"
                         onChange={(e) => setMessage(e.target.value)}
                         disabled={processing}
